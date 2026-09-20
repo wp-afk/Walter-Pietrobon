@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/mapa",
+      "destination": "/mapa.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

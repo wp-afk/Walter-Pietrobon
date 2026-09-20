@@ -30,9 +30,17 @@ export default function Hero() {
           </p>
           
           <div className="pt-4 md:pt-8 px-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a 
+              href="/mapa.html"
+              className="w-full sm:w-auto bg-[#0071E3] hover:bg-blue-600 text-white px-8 py-4 rounded-full text-base sm:text-lg font-medium transition-all duration-300 shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2.5 active:scale-95"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+              <span>Explorar Mapa 3D</span>
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+            </a>
             <button 
               onClick={() => document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' })}
-              className="w-full sm:w-auto bg-[#1D1D1F] text-white px-10 py-4 rounded-full text-lg font-medium hover:bg-[#323236] transition-all duration-300 shadow-xl shadow-black/5 active:scale-95"
+              className="w-full sm:w-auto bg-[#1D1D1F] text-white px-8 py-4 rounded-full text-base sm:text-lg font-medium hover:bg-[#323236] transition-all duration-300 shadow-xl shadow-black/5 active:scale-95"
             >
               Consultar presupuesto
             </button>

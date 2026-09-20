@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>W. Pietrobon | Mapa 3D Inmobiliario - Gran Mendoza</title>
+  
+  <!-- MapLibre GL JS -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            apple: {
+              blue: '#0071E3',
+              dark: '#1D1D1F',
+              gray: '#86868B',
+              card: '#F5F5F7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    /* Map Container */
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Apple-Style Map Pins */
+    .wp-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transform-origin: bottom center;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.16));
+    }
+
+    .wp-marker:hover, .wp-marker.active {
+      transform: scale(1.12) translateY(-4px);
+      z-index: 50 !important;
+      filter: drop-shadow(0 8px 18px rgba(0, 113, 227, 0.35));
+    }
+
+    .wp-marker-pill {
+      background: #FFFFFF;
+      color: #1D1D1F;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .wp-marker:hover .wp-marker-pill, .wp-marker.active .wp-marker-pill {
+      background: #0071E3;
+      color: #FFFFFF;
+      border-color: #0071E3;
+    }
+
+    .wp-marker-arrow {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #FFFFFF;
+      margin-top: -1px;
+      transition: border-top-color 0.25s ease;
+    }
+
+    .wp-marker:hover .wp-marker-arrow, .wp-marker.active .wp-marker-arrow {
+      border-top-color: #0071E3;
+    }
+
+    /* Pulse dot in pin */
+    .wp-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #0071E3;
+      transition: background 0.25s ease;
+    }
+    .wp-marker:hover .wp-pulse-dot, .wp-marker.active .wp-pulse-dot {
+      background: #FFFFFF;
+    }
+
+    /* Glass Effect */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    /* Hide scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="h-full w-full overflow-hidden bg-[#F5F5F7] select-none text-[#1D1D1F]">
+
+  <!-- Top Navigation Bar -->
+  <header class="absolute top-0 left-0 right-0 z-30 p-3 sm:p-4 pointer-events-none">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      
+      <!-- Brand Pill -->
+      <div class="pointer-events-auto glass-panel rounded-full px-4 py-2.5 shadow-sm flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2.5">
+          <div class="w-7 h-7 bg-[#1D1D1F] text-white rounded-full flex items-center justify-center font-bold text-xs tracking-tighter">
+            WP
+          </div>
+          <div>
+            <h1 class="text-xs sm:text-sm font-bold tracking-tight text-[#1D1D1F]">W. PIETROBON</h1>
+            <p class="text-[10px] text-apple-gray font-medium leading-none">Gran Mendoza, Argentina</p>
+          </div>
+        </a>
+        <div class="h-4 w-px bg-gray-200 hidden sm:block"></div>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-apple-blue border border-blue-100">
+          <span class="w-1.5 h-1.5 rounded-full bg-apple-blue animate-pulse"></span>
+          Mapa 3D Interactivo
+        </span>
+      </div>
+
+      <!-- Quick Actions / Filters -->
+      <div class="pointer-events-auto flex items-center gap-2">
+        <div class="glass-panel rounded-full p-1 shadow-sm hidden md:flex items-center gap-1 text-xs font-semibold">
+          <button onclick="filterProperties('all')" id="btn-filter-all" class="filter-btn px-3 py-1.5 rounded-full bg-[#1D1D1F] text-white transition-all">Todas (7)</button>
+          <button onclick="filterProperties('tour360')" id="btn-filter-tour360" class="filter-btn px-3 py-1.5 rounded-full text-apple-gray hover:text-[#1D1D1F] transition-all">Tours 360°</button>
+          <button onclick="filterProperties('drone')" id="btn-filter-drone" class="filter-btn px-3 py-1.5 rounded-full text-apple-gray hover:text-[#1D1D1F] transition-all">Dron 4K</button>
+        </div>
+
+        <a href="/" class="pointer-events-auto glass-panel hover:bg-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-sm flex items-center gap-1.5 transition-all text-[#1D1D1F]">
+          <svg class="w-4 h-4 text-apple-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          <span class="hidden sm:inline">Sitio Web</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Map Container -->
+  <div id="map" class="w-full h-full"></div>
+
+  <!-- Map Controls (Floating Top-Right) -->
+  <div class="absolute right-4 top-20 sm:top-24 z-20 flex flex-col gap-2.5">
+    
+    <!-- 3D / 2D Perspective Toggle -->
+    <button 
+      id="btn-toggle-3d" 
+      onclick="toggle3DPerspective()" 
+      title="Alternar vista 3D / 2D"
+      class="glass-panel hover:bg-white w-11 h-11 rounded-full shadow-md flex items-center justify-center font-bold text-xs text-[#1D1D1F] transition-all active:scale-95"
+    >
+      <span id="label-3d">3D</span>
+    </button>
+
+    <!-- Layer Toggle (Calles / Satélite HD) -->
+    <button 
+      id="btn-toggle-layer" 
+      onclick="toggleMapLayer()" 
+      title="Cambiar a Vista Satélite HD"
+      class="glass-panel hover:bg-white w-11 h-11 rounded-full shadow-md flex items-center justify-center font-bold text-xs text-[#1D1D1F] transition-all active:scale-95"
+    >
+      <span id="layer-icon" class="text-base">🛰️</span>
+    </button>
+
+    <!-- Compass (resets bearing to North) -->
+    <button 
+      id="btn-compass" 
+      onclick="resetNorth()" 
+      title="Orientar al Norte"
+      class="glass-panel hover:bg-white w-11 h-11 rounded-full shadow-md flex items-center justify-center transition-all active:scale-95 text-[#1D1D1F]"
+    >
+      <svg id="compass-needle" class="w-5 h-5 text-red-500 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <polygon points="12,2 17,12 12,9 7,12" fill="#E11D48" stroke="#E11D48" stroke-width="1.5" />
+        <polygon points="12,22 17,12 12,15 7,12" fill="#94A3B8" stroke="#94A3B8" stroke-width="1.5" />
+      </svg>
+    </button>
+
+    <!-- Zoom In -->
+    <button 
+      onclick="map.zoomIn()" 
+      title="Acercar mapa"
+      class="glass-panel hover:bg-white w-11 h-11 rounded-full shadow-md flex items-center justify-center text-lg font-bold text-[#1D1D1F] transition-all active:scale-95"
+    >
+      +
+    </button>
+
+    <!-- Zoom Out -->
+    <button 
+      onclick="map.zoomOut()" 
+      title="Alejar mapa"
+      class="glass-panel hover:bg-white w-11 h-11 rounded-full shadow-md flex items-center justify-center text-lg font-bold text-[#1D1D1F] transition-all active:scale-95"
+    >
+      −
+    </button>
+
+    <!-- Reset General View -->
+    <button 
+      onclick="resetGeneralView()" 
+      title="Vista General de Mendoza"
+      class="glass-panel hover:bg-white w-11 h-11 rounded-full shadow-md flex items-center justify-center text-apple-gray hover:text-[#1D1D1F] transition-all active:scale-95"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+    </button>
+
+  </div>
+
+  <!-- Bottom Sheet (Mobile) & Sliding Side Drawer (Desktop) -->
+  <aside 
+    id="property-drawer"
+    class="fixed z-40 transition-all duration-500 ease-out 
+           bottom-0 left-0 right-0 w-full h-[66vh] max-h-[620px] rounded-t-[32px] 
+           md:bottom-auto md:top-20 md:right-4 md:left-auto md:w-[440px] md:h-[calc(100vh-100px)] md:rounded-3xl
+           glass-panel shadow-2xl flex flex-col translate-y-full md:translate-y-0 md:translate-x-[480px] overflow-hidden border border-black/5 pointer-events-auto"
+  >
+    <!-- Mobile Drag Bar -->
+    <div class="w-full pt-3 pb-2 flex md:hidden justify-center shrink-0 cursor-pointer" onclick="closePropertyDrawer()">
+      <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
+    </div>
+
+    <!-- Drawer Header with Close Button -->
+    <div class="px-5 py-3.5 flex items-center justify-between border-b border-black/5 shrink-0 bg-white/60">
+      <div class="flex items-center gap-2">
+        <span id="drawer-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-apple-blue border border-blue-100 uppercase tracking-wide">
+          Tour Filmado
+        </span>
+        <span id="drawer-zone" class="text-xs font-semibold text-apple-gray truncate max-w-[170px]">
+          Gran Mendoza
+        </span>
+      </div>
+      <button 
+        onclick="closePropertyDrawer()" 
+        class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-[#1D1D1F] flex items-center justify-center transition-colors"
+        title="Cerrar ficha"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Content -->
+    <div class="overflow-y-auto no-scrollbar flex-1 p-5 space-y-4">
+      
+      <!-- Media Container: Live Embed (Tour 360 / YouTube 4K) or Cover Photo -->
+      <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-md bg-black border border-black/10">
+        
+        <!-- Interactive Iframe for Tour 360 or YouTube Video -->
+        <iframe 
+          id="drawer-iframe"
+          src=""
+          class="w-full h-full border-0 absolute inset-0 hidden z-10"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen; vr"
+          allowfullscreen
+          loading="lazy"
+        ></iframe>
+
+        <!-- Cover Photo with Play Button -->
+        <div id="drawer-image-wrapper" class="relative w-full h-full">
+          <img 
+            id="drawer-image" 
+            src="" 
+            alt="Propiedad" 
+            class="w-full h-full object-cover" 
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+          
+          <!-- Play Button Overlay to launch interactive player inside the card -->
+          <button 
+            id="drawer-play-btn" 
+            onclick="startInteractiveMedia()" 
+            class="absolute inset-0 flex flex-col items-center justify-center gap-2 group cursor-pointer"
+            title="Cargar y ver aquí mismo"
+          >
+            <div class="w-14 h-14 bg-white/95 backdrop-blur-md rounded-full flex items-center justify-center shadow-2xl text-apple-blue pl-0.5 group-hover:scale-110 group-hover:bg-[#0071E3] group-hover:text-white transition-all duration-300">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <span id="drawer-play-btn-label" class="text-xs font-bold text-white bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full shadow border border-white/20 group-hover:bg-apple-blue transition-colors">
+              Iniciar Tour aquí
+            </span>
+          </button>
+        </div>
+
+        <!-- Top-Right Actions (Switch to Photo, Fullscreen Modal) -->
+        <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+          <!-- Toggle button between Video/Tour and Photo -->
+          <button 
+            id="btn-toggle-view-mode" 
+            onclick="toggleMediaViewMode()"
+            class="hidden glass-panel hover:bg-white text-[#1D1D1F] px-2.5 py-1 rounded-full shadow-md text-[11px] font-semibold transition-all flex items-center gap-1"
+            title="Alternar entre visor interactivo y foto"
+          >
+            <span id="toggle-view-label">Foto</span>
+          </button>
+
+          <!-- Fullscreen button -->
+          <button 
+            id="btn-expand-fullscreen" 
+            onclick="openFullscreenModal()"
+            class="glass-panel hover:bg-white text-[#1D1D1F] p-1.5 rounded-full shadow-md text-xs transition-all flex items-center justify-center"
+            title="Expandir en pantalla completa"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+          </button>
+        </div>
+
+        <!-- Bottom Media Badges -->
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-white text-xs pointer-events-none z-20">
+          <span id="drawer-media-badge" class="font-semibold drop-shadow text-[11px] bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded-full">🎬 Producción Oficial</span>
+          <span class="bg-black/60 backdrop-blur-sm px-2 py-0.5 rounded-full text-[10px] font-medium text-gray-200">W. Pietrobon</span>
+        </div>
+
+      </div>
+
+      <!-- Enlace Oficial Directo Visible con Copiar y Abrir -->
+      <div class="bg-white p-3.5 rounded-2xl border border-black/5 shadow-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold text-apple-gray uppercase tracking-wider flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-apple-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+            Enlace Oficial / Link de la Propiedad
+          </span>
+          <span id="copy-status" class="text-[11px] text-emerald-600 font-bold hidden transition-opacity">
+            ✓ ¡Enlace copiado!
+          </span>
+        </div>
+        
+        <div class="flex items-center justify-between gap-2 bg-[#F5F5F7] p-1.5 pl-3 rounded-xl border border-black/5">
+          <a 
+            id="drawer-link-text" 
+            href="#" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            class="text-xs font-mono font-medium text-apple-blue truncate hover:underline flex-1"
+          >
+            https://...
+          </a>
+          
+          <div class="flex items-center gap-1 shrink-0">
+            <button 
+              onclick="copyCurrentLink()" 
+              class="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-gray-100 text-[#1D1D1F] rounded-lg border border-black/5 shadow-xs transition-all flex items-center gap-1 active:scale-95"
+              title="Copiar enlace"
+            >
+              <svg class="w-3.5 h-3.5 text-apple-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+              <span>Copiar</span>
+            </button>
+
+            <a 
+              id="drawer-link-external-btn" 
+              href="#" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="p-1.5 bg-white hover:bg-gray-100 text-[#1D1D1F] rounded-lg border border-black/5 shadow-xs transition-all active:scale-95"
+              title="Abrir en pestaña nueva"
+            >
+              <svg class="w-3.5 h-3.5 text-apple-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title & Location -->
+      <div>
+        <h2 id="drawer-title" class="text-xl sm:text-2xl font-bold tracking-tight text-[#1D1D1F] leading-snug">
+          Título de la Propiedad
+        </h2>
+        <p id="drawer-location" class="text-sm text-apple-gray font-medium mt-1 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-apple-blue shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          <span>Ubicación</span>
+        </p>
+      </div>
+
+      <!-- Inmobiliaria Badge -->
+      <div class="bg-white p-3 rounded-xl border border-black/5 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-semibold text-apple-gray uppercase tracking-wider block">Inmobiliaria / Comercializa</span>
+          <span id="drawer-agency" class="text-sm font-bold text-[#1D1D1F]">W. Pietrobon Audiovisual</span>
+        </div>
+        <div class="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center text-apple-gray">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        </div>
+      </div>
+
+      <!-- Key Highlights -->
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-white p-2.5 rounded-xl border border-black/5">
+          <span class="text-apple-gray block text-[10px]">Formato</span>
+          <span id="drawer-format" class="font-semibold text-[#1D1D1F]">Recorrido 360° / 4K</span>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-black/5">
+          <span class="text-apple-gray block text-[10px]">Producción Audiovisual</span>
+          <span class="font-semibold text-[#1D1D1F]">W. Pietrobon</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <p id="drawer-description" class="text-xs text-apple-gray leading-relaxed">
+        Tomas cinematográficas aéreas en alta resolución y recorrido inmersivo para la comercialización inmobiliaria.
+      </p>
+
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="p-4 border-t border-black/5 bg-white/80 backdrop-blur-md shrink-0 flex flex-col gap-2">
+      <!-- Main Action: Open Full Link -->
+      <a 
+        id="drawer-main-btn" 
+        href="#" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        class="w-full bg-apple-blue hover:bg-blue-600 text-white font-bold py-3 px-5 rounded-full text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]"
+      >
+        <span>Abrir Ficha / Tour en Pantalla Completa</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+      </a>
+
+      <!-- Secondary Action: WhatsApp with Link Included -->
+      <a 
+        id="drawer-wa-btn" 
+        href="#" 
+        target="_blank" 
+        rel="noopener noreferrer" 
+        class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold py-2.5 px-4 rounded-full text-xs flex items-center justify-center gap-2 border border-emerald-200 transition-all"
+      >
+        <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.983.541 1.83.826 2.796.826 3.183 0 5.77-2.587 5.771-5.766 0-3.181-2.588-5.767-5.771-5.772zm3.385 8.163c-.144.405-.837.774-1.17.822-.312.043-.687.069-2.091-.512-1.785-.741-2.91-2.554-2.999-2.672-.088-.119-.726-.967-.726-1.844 0-.877.46-1.309.624-1.488.163-.178.356-.223.475-.223.118 0 .237.001.34.006.109.006.255-.041.399.305.148.356.505 1.233.549 1.322.044.089.074.193.015.311-.059.119-.089.193-.178.297-.089.104-.187.232-.267.311-.089.089-.181.187-.078.363.104.178.461.761.99 1.233.681.607 1.256.795 1.434.884.178.089.282.074.386-.044.104-.119.445-.519.564-.697.119-.178.237-.148.399-.089.163.059 1.038.489 1.216.578.178.089.297.133.34.208.045.074.045.43-.099.835z"/></svg>
+        <span>Consultar por WhatsApp</span>
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- Quick Properties Selector Carousel (Bottom) -->
+  <div id="quick-bar" class="absolute bottom-4 left-4 right-4 z-20 pointer-events-none transition-all duration-300">
+    <div class="max-w-4xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar py-2 pointer-events-auto">
+      <div id="properties-chips" class="flex gap-2 mx-auto"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Modal (Theater View for 360 Tours or YouTube 4K) -->
+  <div id="fullscreen-modal" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl hidden flex-col transition-all">
+    <div class="px-5 py-3.5 flex items-center justify-between bg-black/50 text-white border-b border-white/10 shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-apple-blue animate-pulse"></span>
+        <div>
+          <h3 id="modal-title" class="font-bold text-sm sm:text-base text-white leading-tight">Visor Interactivo</h3>
+          <p id="modal-subtitle" class="text-[11px] text-gray-400">W. Pietrobon Audiovisual</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a 
+          id="modal-link-btn" 
+          href="#" 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          class="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur-md transition-colors flex items-center gap-1.5"
+        >
+          <span>Abrir pestaña</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <button 
+          onclick="closeFullscreenModal()" 
+          class="px-4 py-1.5 rounded-full bg-[#0071E3] hover:bg-blue-600 text-white text-xs font-bold transition-all flex items-center gap-1.5"
+        >
+          <span>Volver al Mapa</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 w-full h-full relative bg-black">
+      <iframe 
+        id="modal-iframe" 
+        src="" 
+        class="w-full h-full border-0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen; vr" 
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // ==========================================
+    // 1. DATA: 7 Propiedades en Gran Mendoza
+    // ==========================================
+    const properties = [
+      {
+        id: 'Barrio_Las_Cortaderas_II_Mza_K_casa_7',
+        title: 'Las Cortaderas II - Mza K, Casa 7',
+        location: 'Pueblo Nuevo, Guaymallén',
+        province: 'Mendoza',
+        coordinates: [-68.726267, -32.920700], // [lng, lat]
+        link: 'https://wpietrobon.com/Barrio_Las_Cortaderas_II_Mza_K_casa_7',
+        type: 'tour360',
+        typeLabel: 'Tour 360° Interactivo',
+        agency: 'Inmobiliaria WP & Asoc.',
+        image: 'https://lh3.googleusercontent.com/d/18pfi4Iq7yI482qKkIInW-MfLZUaq1OCL',
+        icon: '🏠',
+        description: 'Vivienda de categoría en barrio privado consolidado. Recorrido 360° completo de interiores, patio y vistas con dron en 4K.'
+      },
+      {
+        id: 'Barrio_Vista_Pueblo_Mza_G_casa_14',
+        title: 'Vista Pueblo - Mza G, Casa 14',
+        location: 'Luján de Cuyo',
+        province: 'Mendoza',
+        coordinates: [-68.852120, -32.981149],
+        link: 'https://wpietrobon.com/Barrio_Vista_Pueblo_Mza_G_casa_14',
+        type: 'tour360',
+        typeLabel: 'Tour 360° Interactivo',
+        agency: 'W. Pietrobon Productora',
+        image: 'https://lh3.googleusercontent.com/d/1y7R471Yayja0YYUmc4VLRB0HmBxxAC-K',
+        icon: '🏡',
+        description: 'Propiedad premium con diseño moderno en Luján de Cuyo. Captura detallada con iluminación controlada y tomas aéreas fluidas.'
+      },
+      {
+        id: 'El_Porvenir_Cabanas',
+        title: 'Cabañas El Porvenir',
+        location: 'Cruz de Piedra, Maipú',
+        province: 'Mendoza',
+        coordinates: [-68.753052, -32.996741],
+        link: 'https://wpietrobon.com/#contacto',
+        type: 'drone',
+        typeLabel: 'Filmación Dron & Fotografía',
+        agency: 'Complejo El Porvenir',
+        image: 'https://lh3.googleusercontent.com/d/1-1ZYNk3QVShwYyv3v-vjz6bfETjjQBdi',
+        icon: '🌲',
+        description: 'Emprendimiento turístico y descanso en los caminos del vino. Panorámicas aéreas de viñedos y equipamiento de hospitalidad.'
+      },
+      {
+        id: 'Terreno_Ruta_82',
+        title: 'Terreno Estratégico Ruta 82',
+        location: 'Chacras de Coria / Luján de Cuyo',
+        province: 'Mendoza',
+        coordinates: [-68.929506, -33.014090],
+        link: 'https://www.youtube.com/watch?v=JD1Czxry-Co',
+        type: 'drone',
+        typeLabel: 'Video Dron 4K',
+        agency: 'Inversiones Inmobiliarias Cuyo',
+        image: 'https://img.youtube.com/vi/JD1Czxry-Co/hqdefault.jpg',
+        icon: '📐',
+        description: 'Fracción comercial y residencial con frente sobre corredor turístico Ruta 82 hacia Cacheuta. Excelente visibilidad y entorno cordillerano.'
+      },
+      {
+        id: 'Terreno_25_de_Mayo',
+        title: 'Terreno 25 de Mayo',
+        location: 'Coquimbito, Maipú',
+        province: 'Mendoza',
+        coordinates: [-68.809211, -32.989888],
+        link: 'https://www.youtube.com/watch?v=pW-tKfxAuFY',
+        type: 'drone',
+        typeLabel: 'Video Dron 4K',
+        agency: 'Desarrollos Maipú & WP',
+        image: 'https://img.youtube.com/vi/pW-tKfxAuFY/hqdefault.jpg',
+        icon: '🍇',
+        description: 'Lote residencial en sector de quintas y bodegas boutique. Grabación 4K a diferentes alturas destacando accesos y servicios.'
+      },
+      {
+        id: 'Barrio_La_Herradura_Lote_E9',
+        title: 'La Herradura - Lote E9',
+        location: 'Gutiérrez, Maipú',
+        province: 'Mendoza',
+        coordinates: [-68.802003, -33.032178],
+        link: 'https://www.youtube.com/watch?v=Vy-cIoWFO08',
+        type: 'drone',
+        typeLabel: 'Filmación Aérea 4K',
+        agency: 'Bienes Raíces Mendoza',
+        image: 'https://img.youtube.com/vi/Vy-cIoWFO08/hqdefault.jpg',
+        icon: '🏇',
+        description: 'Lote exclusivo en Barrio Privado La Herradura. Vuelo cinemático perimetral que muestra orientación solar y entorno natural.'
+      },
+      {
+        id: 'Terreno_Ozamis_Sur',
+        title: 'Terreno Ozamis Sur',
+        location: 'Russell, Maipú',
+        province: 'Mendoza',
+        coordinates: [-68.811949, -33.010770],
+        link: 'https://www.youtube.com/watch?v=M9UTTl2QM3M',
+        type: 'drone',
+        typeLabel: 'Video Dron 4K',
+        agency: 'Fincas & Fracciones Cuyo',
+        image: 'https://img.youtube.com/vi/M9UTTl2QM3M/hqdefault.jpg',
+        icon: '📍',
+        description: 'Gran fracción sobre calle Ozamis Sur con arboleda y acequias. Mapeo audiovisual de límites y cercanía a centros urbanos.'
+      }
+    ];
+
+    // ==========================================
+    // 2. HELPER TO GET EMBEDDABLE URL
+    // ==========================================
+    function getEmbedUrl(prop) {
+      if (!prop || !prop.link) return null;
+      if (prop.type === 'tour360') {
+        return prop.link;
+      }
+      if (prop.link.includes('youtube.com/watch?v=')) {
+        const videoId = prop.link.split('v=')[1]?.split('&')[0];
+        return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+      }
+      if (prop.link.includes('youtu.be/')) {
+        const videoId = prop.link.split('youtu.be/')[1]?.split('?')[0];
+        return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+      }
+      return null;
+    }
+
+    // ==========================================
+    // 3. MAP INITIALIZATION (ESRI Streets & Satellite - Sin marca de agua)
+    // ==========================================
+    const MENDOZA_CENTER = [-68.815, -32.980];
+    const DEFAULT_ZOOM = 11.2;
+    const DEFAULT_PITCH = 52;
+    const DEFAULT_BEARING = -15;
+
+    let is3D = true;
+    let currentMapLayer = 'streets';
+    let selectedPropertyId = null;
+    let currentActiveProp = null;
+    let isShowingIframe = false;
+    const markersMap = new Map();
+
+    const mapStyle = {
+      version: 8,
+      sources: {
+        'esri-streets': {
+          type: 'raster',
+          tiles: [
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+          ],
+          tileSize: 256,
+          attribution: 'Esri &copy; OpenStreetMap'
+        },
+        'esri-satellite': {
+          type: 'raster',
+          tiles: [
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+          ],
+          tileSize: 256,
+          attribution: 'Esri &copy; Earthstar Geographics'
+        }
+      },
+      layers: [
+        {
+          id: 'streets-layer',
+          type: 'raster',
+          source: 'esri-streets',
+          minzoom: 0,
+          maxzoom: 20
+        },
+        {
+          id: 'satellite-layer',
+          type: 'raster',
+          source: 'esri-satellite',
+          minzoom: 0,
+          maxzoom: 20,
+          layout: {
+            visibility: 'none'
+          }
+        }
+      ]
+    };
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: mapStyle,
+      center: MENDOZA_CENTER,
+      zoom: DEFAULT_ZOOM,
+      pitch: DEFAULT_PITCH,
+      bearing: DEFAULT_BEARING,
+      maxPitch: 65,
+      touchPitch: true,
+      touchZoomRotate: true,
+      dragRotate: true
+    });
+
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+
+    // ==========================================
+    // 4. RENDER PINS (Apple Minimalist Style)
+    // ==========================================
+    function createMarkers() {
+      properties.forEach(prop => {
+        const el = document.createElement('div');
+        el.className = 'wp-marker';
+        el.id = `marker-${prop.id}`;
+
+        el.innerHTML = `
+          <div class="wp-marker-pill">
+            <span class="wp-pulse-dot"></span>
+            <span class="text-xs font-semibold">${prop.title.split('-')[0].trim()}</span>
+          </div>
+          <div class="wp-marker-arrow"></div>
+        `;
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectProperty(prop.id);
+        });
+
+        const marker = new maplibregl.Marker({
+          element: el,
+          anchor: 'bottom'
+        })
+        .setLngLat(prop.coordinates)
+        .addTo(map);
+
+        markersMap.set(prop.id, { marker, element: el, data: prop });
+      });
+    }
+
+    // ==========================================
+    // 5. CAMERA PADDING & 3D FLY-TO
+    // ==========================================
+    function getResponsivePadding() {
+      const isMobile = window.innerWidth < 768;
+      if (isMobile) {
+        return {
+          top: 80,
+          bottom: Math.round(window.innerHeight * 0.60),
+          left: 20,
+          right: 20
+        };
+      } else {
+        return {
+          top: 90,
+          bottom: 40,
+          left: 40,
+          right: 460
+        };
+      }
+    }
+
+    function selectProperty(id) {
+      const prop = properties.find(p => p.id === id);
+      if (!prop) return;
+
+      selectedPropertyId = id;
+      currentActiveProp = prop;
+
+      markersMap.forEach((val, key) => {
+        if (key === id) {
+          val.element.classList.add('active');
+        } else {
+          val.element.classList.remove('active');
+        }
+      });
+
+      map.flyTo({
+        center: prop.coordinates,
+        zoom: 15.6,
+        pitch: is3D ? 58 : 0,
+        bearing: -20,
+        duration: 1600,
+        padding: getResponsivePadding(),
+        essential: true
+      });
+
+      updateDrawer(prop);
+      openPropertyDrawer();
+      updateChipsSelection(id);
+    }
+
+    // ==========================================
+    // 6. DRAWER LOGIC & EMBEDDED MEDIA
+    // ==========================================
+    const drawer = document.getElementById('property-drawer');
+    const quickBar = document.getElementById('quick-bar');
+
+    function updateDrawer(prop) {
+      currentActiveProp = prop;
+
+      document.getElementById('drawer-badge').textContent = prop.typeLabel;
+      document.getElementById('drawer-zone').textContent = prop.location;
+      document.getElementById('drawer-title').textContent = prop.title;
+      document.getElementById('drawer-location').querySelector('span').textContent = `${prop.location}, ${prop.province}`;
+      document.getElementById('drawer-agency').textContent = prop.agency;
+      document.getElementById('drawer-format').textContent = prop.type === 'tour360' ? 'Tour 360° Interactivo' : 'Video Aéreo 4K';
+      document.getElementById('drawer-description').textContent = prop.description;
+      
+      // Update Visible Link Section
+      const linkTextEl = document.getElementById('drawer-link-text');
+      linkTextEl.textContent = prop.link;
+      linkTextEl.href = prop.link;
+      document.getElementById('drawer-link-external-btn').href = prop.link;
+      document.getElementById('copy-status').classList.add('hidden');
+
+      // Cover image
+      const img = document.getElementById('drawer-image');
+      img.src = prop.image;
+      img.alt = prop.title;
+
+      // Reset embed state & automatically start live media if available
+      const embedUrl = getEmbedUrl(prop);
+      const iframe = document.getElementById('drawer-iframe');
+      const imageWrapper = document.getElementById('drawer-image-wrapper');
+      const toggleBtn = document.getElementById('btn-toggle-view-mode');
+      const playBtnLabel = document.getElementById('drawer-play-btn-label');
+
+      if (embedUrl) {
+        iframe.src = embedUrl;
+        iframe.classList.remove('hidden');
+        imageWrapper.classList.add('hidden');
+        toggleBtn.classList.remove('hidden');
+        document.getElementById('toggle-view-label').textContent = 'Ver Foto';
+        isShowingIframe = true;
+      } else {
+        iframe.src = '';
+        iframe.classList.add('hidden');
+        imageWrapper.classList.remove('hidden');
+        toggleBtn.classList.add('hidden');
+        if (playBtnLabel) playBtnLabel.textContent = 'Ver Información';
+        isShowingIframe = false;
+      }
+
+      const mainBtn = document.getElementById('drawer-main-btn');
+      mainBtn.href = prop.link;
+
+      const waBtn = document.getElementById('drawer-wa-btn');
+      const waText = encodeURIComponent(`Hola Walter! Quisiera consultar sobre la propiedad filmada: ${prop.title} (${prop.location}) - Link: ${prop.link}`);
+      waBtn.href = `https://wa.me/2615437508?text=${waText}`;
+    }
+
+    function startInteractiveMedia() {
+      if (!currentActiveProp) return;
+      const embedUrl = getEmbedUrl(currentActiveProp);
+      const iframe = document.getElementById('drawer-iframe');
+      const imageWrapper = document.getElementById('drawer-image-wrapper');
+      const toggleBtn = document.getElementById('btn-toggle-view-mode');
+
+      if (embedUrl) {
+        iframe.src = embedUrl;
+        iframe.classList.remove('hidden');
+        imageWrapper.classList.add('hidden');
+        toggleBtn.classList.remove('hidden');
+        document.getElementById('toggle-view-label').textContent = 'Ver Foto';
+        isShowingIframe = true;
+      } else {
+        window.open(currentActiveProp.link, '_blank');
+      }
+    }
+
+    function toggleMediaViewMode() {
+      const iframe = document.getElementById('drawer-iframe');
+      const imageWrapper = document.getElementById('drawer-image-wrapper');
+      const toggleLabel = document.getElementById('toggle-view-label');
+
+      isShowingIframe = !isShowingIframe;
+      if (isShowingIframe) {
+        if (currentActiveProp) {
+          const embedUrl = getEmbedUrl(currentActiveProp);
+          if (embedUrl && !iframe.src) iframe.src = embedUrl;
+        }
+        iframe.classList.remove('hidden');
+        imageWrapper.classList.add('hidden');
+        toggleLabel.textContent = 'Ver Foto';
+      } else {
+        iframe.classList.add('hidden');
+        imageWrapper.classList.remove('hidden');
+        toggleLabel.textContent = 'Ver Tour / Video';
+      }
+    }
+
+    function copyCurrentLink() {
+      if (!currentActiveProp) return;
+      navigator.clipboard.writeText(currentActiveProp.link).then(() => {
+        const status = document.getElementById('copy-status');
+        status.classList.remove('hidden');
+        setTimeout(() => {
+          status.classList.add('hidden');
+        }, 2500);
+      }).catch(() => {
+        prompt('Copia este enlace de la propiedad:', currentActiveProp.link);
+      });
+    }
+
+    function openPropertyDrawer() {
+      drawer.classList.remove('translate-y-full', 'md:translate-x-[480px]');
+      drawer.classList.add('translate-y-0', 'md:translate-x-0');
+      quickBar.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    function closePropertyDrawer() {
+      drawer.classList.add('translate-y-full', 'md:translate-x-[480px]');
+      drawer.classList.remove('translate-y-0', 'md:translate-x-0');
+
+      // Stop audio / video from playing in background
+      const iframe = document.getElementById('drawer-iframe');
+      if (iframe) iframe.src = '';
+
+      markersMap.forEach(val => val.element.classList.remove('active'));
+      selectedPropertyId = null;
+
+      quickBar.classList.remove('opacity-0', 'pointer-events-none');
+      updateChipsSelection(null);
+    }
+
+    // ==========================================
+    // 7. FULLSCREEN MODAL (THEATER VIEW)
+    // ==========================================
+    function openFullscreenModal() {
+      if (!currentActiveProp) return;
+      const embedUrl = getEmbedUrl(currentActiveProp) || currentActiveProp.link;
+      const modal = document.getElementById('fullscreen-modal');
+      const modalIframe = document.getElementById('modal-iframe');
+      const modalTitle = document.getElementById('modal-title');
+      const modalSubtitle = document.getElementById('modal-subtitle');
+      const modalLinkBtn = document.getElementById('modal-link-btn');
+
+      modalTitle.textContent = currentActiveProp.title;
+      modalSubtitle.textContent = `${currentActiveProp.location} — ${currentActiveProp.typeLabel}`;
+      modalLinkBtn.href = currentActiveProp.link;
+      modalIframe.src = embedUrl;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFullscreenModal() {
+      const modal = document.getElementById('fullscreen-modal');
+      const modalIframe = document.getElementById('modal-iframe');
+      modalIframe.src = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================
+    // 8. MAP CONTROLS & ROTATION
+    // ==========================================
+    function toggle3DPerspective() {
+      is3D = !is3D;
+      const targetPitch = is3D ? 58 : 0;
+      const label = document.getElementById('label-3d');
+      label.textContent = is3D ? '3D' : '2D';
+
+      map.easeTo({
+        pitch: targetPitch,
+        duration: 900
+      });
+    }
+
+    function toggleMapLayer() {
+      currentMapLayer = currentMapLayer === 'streets' ? 'satellite' : 'streets';
+      const icon = document.getElementById('layer-icon');
+      const btn = document.getElementById('btn-toggle-layer');
+
+      if (currentMapLayer === 'satellite') {
+        map.setLayoutProperty('streets-layer', 'visibility', 'none');
+        map.setLayoutProperty('satellite-layer', 'visibility', 'visible');
+        icon.textContent = '🗺️';
+        btn.title = 'Cambiar a Vista Calles';
+      } else {
+        map.setLayoutProperty('satellite-layer', 'visibility', 'none');
+        map.setLayoutProperty('streets-layer', 'visibility', 'visible');
+        icon.textContent = '🛰️';
+        btn.title = 'Cambiar a Vista Satélite HD';
+      }
+    }
+
+    function resetNorth() {
+      map.easeTo({
+        bearing: 0,
+        duration: 800
+      });
+    }
+
+    function resetGeneralView() {
+      closePropertyDrawer();
+      map.flyTo({
+        center: MENDOZA_CENTER,
+        zoom: DEFAULT_ZOOM,
+        pitch: is3D ? DEFAULT_PITCH : 0,
+        bearing: DEFAULT_BEARING,
+        padding: { top: 0, bottom: 0, left: 0, right: 0 },
+        duration: 1600
+      });
+    }
+
+    map.on('rotate', () => {
+      const bearing = map.getBearing();
+      const needle = document.getElementById('compass-needle');
+      if (needle) {
+        needle.style.transform = `rotate(${-bearing}deg)`;
+      }
+    });
+
+    map.on('click', (e) => {
+      if (selectedPropertyId) {
+        closePropertyDrawer();
+      }
+    });
+
+    // ==========================================
+    // 9. QUICK SELECTION CHIPS
+    // ==========================================
+    function renderQuickChips(filteredList = properties) {
+      const container = document.getElementById('properties-chips');
+      container.innerHTML = '';
+
+      filteredList.forEach(prop => {
+        const chip = document.createElement('button');
+        chip.id = `chip-${prop.id}`;
+        chip.className = `chip-btn glass-panel hover:bg-white text-xs font-semibold px-3 py-2 rounded-full shadow-sm flex items-center gap-1.5 transition-all text-[#1D1D1F] whitespace-nowrap`;
+        chip.innerHTML = `
+          <span>${prop.icon}</span>
+          <span>${prop.title.split('-')[0].trim()}</span>
+        `;
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectProperty(prop.id);
+        });
+        container.appendChild(chip);
+      });
+    }
+
+    function updateChipsSelection(activeId) {
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        if (activeId && btn.id === `chip-${activeId}`) {
+          btn.classList.add('bg-[#1D1D1F]', 'text-white');
+          btn.classList.remove('text-[#1D1D1F]');
+        } else {
+          btn.classList.remove('bg-[#1D1D1F]', 'text-white');
+          btn.classList.add('text-[#1D1D1F]');
+        }
+      });
+    }
+
+    function filterProperties(category) {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-[#1D1D1F]', 'text-white');
+        b.classList.add('text-apple-gray');
+      });
+      const activeBtn = document.getElementById(`btn-filter-${category}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#1D1D1F]', 'text-white');
+        activeBtn.classList.remove('text-apple-gray');
+      }
+
+      let filtered = properties;
+      if (category === 'tour360') {
+        filtered = properties.filter(p => p.type === 'tour360');
+      } else if (category === 'drone') {
+        filtered = properties.filter(p => p.type === 'drone');
+      }
+
+      markersMap.forEach((val, id) => {
+        const match = filtered.some(p => p.id === id);
+        val.element.style.display = match ? 'flex' : 'none';
+      });
+
+      renderQuickChips(filtered);
+    }
+
+    // ==========================================
+    // 10. ON LOAD INIT
+    // ==========================================
+    map.on('load', () => {
+      createMarkers();
+      renderQuickChips();
+
+      const hash = window.location.hash.replace('#', '');
+      if (hash && properties.some(p => p.id === hash)) {
+        setTimeout(() => selectProperty(hash), 600);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (selectedPropertyId) {
+        const prop = properties.find(p => p.id === selectedPropertyId);
+        if (prop) {
+          map.easeTo({
+            center: prop.coordinates,
+            padding: getResponsivePadding(),
+            duration: 300
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

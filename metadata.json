@@ -1,6 +1,6 @@
 {
   "name": "Walter Pietrobon",
-  "description": "Servicios audiovisuales profesionales: Fotografía, Drone 4K y Recorridos 360 por Walter Pietrobon.",
+  "description": "Servicios audiovisuales profesionales y mapa 3D interactivo de propiedades en Gran Mendoza por Walter Pietrobon.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

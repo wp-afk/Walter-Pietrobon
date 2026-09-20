@@ -15,10 +15,11 @@ export default function Navbar() {
   }, []);
 
   const navLinks = [
-    { name: 'Servicios', href: '#servicios' },
-    { name: 'Portfolio', href: '#portfolio' },
-    { name: 'Sobre nosotros', href: '#sobre' },
-    { name: 'Contacto', href: '#contacto' },
+    { name: 'Mapa 3D', href: '/mapa.html', isExternal: true, isNew: true },
+    { name: 'Servicios', href: '#servicios', isExternal: false },
+    { name: 'Portfolio', href: '#portfolio', isExternal: false },
+    { name: 'Sobre nosotros', href: '#sobre', isExternal: false },
+    { name: 'Contacto', href: '#contacto', isExternal: false },
   ];
 
   return (
@@ -36,18 +37,25 @@ export default function Navbar() {
         </a>
 
         {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-10">
+        <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <a 
               key={link.name} 
               href={link.href}
-              className="text-sm font-medium text-[#1D1D1F]/70 hover:text-[#1D1D1F] transition-colors"
+              className={`text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                link.isNew 
+                  ? 'text-blue-600 font-semibold bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-full border border-blue-100' 
+                  : 'text-[#1D1D1F]/70 hover:text-[#1D1D1F]'
+              }`}
               onClick={(e) => {
-                e.preventDefault();
-                document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
+                if (!link.isExternal) {
+                  e.preventDefault();
+                  document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
+                }
               }}
             >
               {link.name}
+              {link.isNew && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping" />}
             </a>
           ))}
           <button 
@@ -82,15 +90,28 @@ export default function Navbar() {
                   key={link.name} 
                   href={link.href}
                   onClick={(e) => {
-                    e.preventDefault();
-                    setIsMobileMenuOpen(false);
-                    setTimeout(() => {
-                      document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
-                    }, 300);
+                    if (!link.isExternal) {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      setTimeout(() => {
+                        document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
+                      }, 300);
+                    } else {
+                      setIsMobileMenuOpen(false);
+                    }
                   }}
-                  className="text-lg font-medium text-[#1D1D1F] py-4 border-b border-[#F5F5F7] last:border-0 flex items-center justify-between"
+                  className={`text-lg font-medium py-4 border-b border-[#F5F5F7] last:border-0 flex items-center justify-between ${
+                    link.isNew ? 'text-blue-600 font-bold' : 'text-[#1D1D1F]'
+                  }`}
                 >
-                  {link.name}
+                  <span className="flex items-center gap-2">
+                    {link.name}
+                    {link.isNew && (
+                      <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
+                        Nuevo
+                      </span>
+                    )}
+                  </span>
                   <div className="w-5 h-5 rounded-full bg-[#1D1D1F]/5 flex items-center justify-center">
                      <div className="w-1.5 h-1.5 bg-[#1D1D1F] rounded-full" />
                   </div>
