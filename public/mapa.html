@@ -162,7 +162,7 @@
       <!-- Quick Actions / Filters -->
       <div class="pointer-events-auto flex items-center gap-2">
         <div class="glass-panel rounded-full p-1 shadow-sm hidden md:flex items-center gap-1 text-xs font-semibold">
-          <button onclick="filterProperties('all')" id="btn-filter-all" class="filter-btn px-3 py-1.5 rounded-full bg-[#1D1D1F] text-white transition-all">Todas (7)</button>
+          <button onclick="filterProperties('all')" id="btn-filter-all" class="filter-btn px-3 py-1.5 rounded-full bg-[#1D1D1F] text-white transition-all">Todas (8)</button>
           <button onclick="filterProperties('tour360')" id="btn-filter-tour360" class="filter-btn px-3 py-1.5 rounded-full text-apple-gray hover:text-[#1D1D1F] transition-all">Tours 360°</button>
           <button onclick="filterProperties('drone')" id="btn-filter-drone" class="filter-btn px-3 py-1.5 rounded-full text-apple-gray hover:text-[#1D1D1F] transition-all">Dron 4K</button>
         </div>
@@ -517,7 +517,7 @@
   <!-- JavaScript Logic -->
   <script>
     // ==========================================
-    // 1. DATA: 7 Propiedades en Gran Mendoza
+    // 1. DATA: 8 Propiedades en Gran Mendoza
     // ==========================================
     const properties = [
       {
@@ -617,6 +617,20 @@
         image: 'https://img.youtube.com/vi/M9UTTl2QM3M/hqdefault.jpg',
         icon: '📍',
         description: 'Gran fracción sobre calle Ozamis Sur con arboleda y acequias. Mapeo audiovisual de límites y cercanía a centros urbanos.'
+      },
+      {
+        id: 'ClubAmuppetrol',
+        title: 'ClubAmuppetrol',
+        location: 'Maipú',
+        province: 'Mendoza',
+        coordinates: [-68.79179690001469, -33.01697528321433],
+        link: 'https://youtu.be/lcABb8EnP0I',
+        type: 'drone',
+        typeLabel: 'Video Dron 4K',
+        agency: 'Club Amuppetrol',
+        image: 'https://img.youtube.com/vi/lcABb8EnP0I/hqdefault.jpg',
+        icon: '🏟️',
+        description: 'Filmación aérea en alta resolución de las instalaciones, espacios verdes y entorno completo de ClubAmuppetrol en Maipú.'
       }
     ];
 

@@ -9,30 +9,34 @@ import Hero from './components/Hero';
 import Services from './components/Services';
 import Contact from './components/Contact';
 
+const TOUR_REDIRECTS: Record<string, string> = {
+  '/barrio_vista_pueblo_mza_g_casa_14':
+    'https://script.google.com/a/wpietrobon.com/macros/s/AKfycbxIHFmWkPhXes9gSIqRt8evjMtFOxYPNF4MZH9sh2GLjiRgcg1q4kQ4CW5Fj-AmxJIg8w/exec?page=viewer&folderId=16fJNx6-KEscDv4e-Bnw0AVj4gwGv6HQL',
+  '/barrio_las_cortaderas_ii_mza_k_casa_7':
+    'https://script.google.com/a/wpietrobon.com/macros/s/AKfycbxIHFmWkPhXes9gSIqRt8evjMtFOxYPNF4MZH9sh2GLjiRgcg1q4kQ4CW5Fj-AmxJIg8w/exec?page=viewer&folderId=1tZXZn23wysaiHgpqRSQY0YHbt4Ij5RMw',
+  '/barrio_altos_del_sauce_casa':
+    'https://script.google.com/a/wpietrobon.com/macros/s/AKfycbxIHFmWkPhXes9gSIqRt8evjMtFOxYPNF4MZH9sh2GLjiRgcg1q4kQ4CW5Fj-AmxJIg8w/exec?page=viewer&folderId=1O7wvzbBB8iRxbmumSfxLspdJnN-Syq7x',
+  '/barrio_altos_del_sauce_casa_':
+    'https://script.google.com/a/wpietrobon.com/macros/s/AKfycbxIHFmWkPhXes9gSIqRt8evjMtFOxYPNF4MZH9sh2GLjiRgcg1q4kQ4CW5Fj-AmxJIg8w/exec?page=viewer&folderId=1O7wvzbBB8iRxbmumSfxLspdJnN-Syq7x',
+};
+
 export default function App() {
   const [isIgBrowser, setIsIgBrowser] = useState(false);
+  const normalizedPath = (window.location.pathname.replace(/\/+$/, '') || '/').toLowerCase();
+  const targetUrl = TOUR_REDIRECTS[normalizedPath] || '';
 
   useEffect(() => {
-    const path = window.location.pathname;
-    let targetUrl = '';
-    
-    if (path === '/Barrio_Vista_Pueblo_Mza_G_casa_14') {
-      targetUrl = 'https://script.google.com/a/wpietrobon.com/macros/s/AKfycbxIHFmWkPhXes9gSIqRt8evjMtFOxYPNF4MZH9sh2GLjiRgcg1q4kQ4CW5Fj-AmxJIg8w/exec?page=viewer&folderId=16fJNx6-KEscDv4e-Bnw0AVj4gwGv6HQL';
-    } else if (path === '/Barrio_Las_Cortaderas_II_Mza_K_casa_7') {
-      targetUrl = 'https://script.google.com/a/wpietrobon.com/macros/s/AKfycbxIHFmWkPhXes9gSIqRt8evjMtFOxYPNF4MZH9sh2GLjiRgcg1q4kQ4CW5Fj-AmxJIg8w/exec?page=viewer&folderId=1tZXZn23wysaiHgpqRSQY0YHbt4Ij5RMw';
-    }
-
     if (targetUrl) {
       const ua = navigator.userAgent || navigator.vendor || (window as any).opera;
       if (ua.indexOf('Instagram') > -1 || ua.indexOf('FBAN') > -1 || ua.indexOf('FBAV') > -1) {
         setIsIgBrowser(true);
       } else {
-        window.location.href = targetUrl;
+        window.location.replace(targetUrl);
       }
     }
-  }, []);
+  }, [targetUrl]);
 
-  if (window.location.pathname === '/Barrio_Vista_Pueblo_Mza_G_casa_14' || window.location.pathname === '/Barrio_Las_Cortaderas_II_Mza_K_casa_7') {
+  if (targetUrl) {
     if (isIgBrowser) {
       return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-[#F5F5F7] text-[#1D1D1F] p-6 text-center">
